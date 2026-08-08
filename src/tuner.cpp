@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -134,28 +135,50 @@ struct FenFields
 static FenFields get_fen_fields(const string& line)
 {
     istringstream stream(line);
-    array<string, 6> parts;
-    for (auto& part : parts)
+    array<string, 4> position_parts;
+    for (auto& part : position_parts)
     {
         if (!(stream >> part))
         {
-            throw runtime_error("Invalid FEN record: expected at least 6 fields. Line: " + line);
+            throw runtime_error("Invalid FEN/EPD record: expected at least 4 position fields. Line: " + line);
         }
     }
 
-    if (parts[1] != "w" && parts[1] != "b")
+    if (position_parts[1] != "w" && position_parts[1] != "b")
     {
-        throw runtime_error("Invalid FEN active-color field: " + parts[1] + ". Line: " + line);
+        throw runtime_error("Invalid FEN active-color field: " + position_parts[1] + ". Line: " + line);
+    }
+
+    const auto is_unsigned_integer = [](const string& value)
+    {
+        return !value.empty()
+            && all_of(value.begin(), value.end(), [](const unsigned char ch)
+            {
+                return std::isdigit(ch) != 0;
+            });
+    };
+
+    string halfmove_clock = "0";
+    string fullmove_number = "1";
+    string next_field;
+    if (stream >> next_field && is_unsigned_integer(next_field))
+    {
+        halfmove_clock = next_field;
+        if (!(stream >> fullmove_number) || !is_unsigned_integer(fullmove_number))
+        {
+            throw runtime_error("Invalid FEN move counters. Line: " + line);
+        }
     }
 
     ostringstream fen;
-    fen << parts[0];
-    for (size_t index = 1; index < parts.size(); ++index)
+    fen << position_parts[0];
+    for (size_t index = 1; index < position_parts.size(); ++index)
     {
-        fen << ' ' << parts[index];
+        fen << ' ' << position_parts[index];
     }
+    fen << ' ' << halfmove_clock << ' ' << fullmove_number;
 
-    return FenFields{fen.str(), parts[1] == "w"};
+    return FenFields{fen.str(), position_parts[1] == "w"};
 }
 
 static void print_elapsed(high_resolution_clock::time_point start)
