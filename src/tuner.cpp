@@ -125,9 +125,37 @@ static tune_t get_fen_wdl(const string& original_fen, const bool original_white_
     return wdl;
 }   
 
-static bool get_fen_color_to_move(const string& fen)
+struct FenFields
 {
-    return fen.find('w') != std::string::npos;
+    string board_fen;
+    bool white_to_move;
+};
+
+static FenFields get_fen_fields(const string& line)
+{
+    istringstream stream(line);
+    array<string, 6> parts;
+    for (auto& part : parts)
+    {
+        if (!(stream >> part))
+        {
+            throw runtime_error("Invalid FEN record: expected at least 6 fields. Line: " + line);
+        }
+    }
+
+    if (parts[1] != "w" && parts[1] != "b")
+    {
+        throw runtime_error("Invalid FEN active-color field: " + parts[1] + ". Line: " + line);
+    }
+
+    ostringstream fen;
+    fen << parts[0];
+    for (size_t index = 1; index < parts.size(); ++index)
+    {
+        fen << ' ' << parts[index];
+    }
+
+    return FenFields{fen.str(), parts[1] == "w"};
 }
 
 static void print_elapsed(high_resolution_clock::time_point start)
@@ -341,7 +369,8 @@ static void parse_fen(const bool side_to_move_wdl, const parameters_t& parameter
     }
 
     // Direkt FEN verwenden (keine Quiescence n�tig bei ruhigen Positionen)
-    EvalResult eval_result = TuneEval::get_fen_eval_result(original_fen);
+    const FenFields fen_fields = get_fen_fields(original_fen);
+    EvalResult eval_result = TuneEval::get_fen_eval_result(fen_fields.board_fen);
 
     /*const int tropism_index = KING_TROPISM_START - PARAM_START;
     if (tropism_index >= 0 &&
@@ -352,15 +381,15 @@ static void parse_fen(const bool side_to_move_wdl, const parameters_t& parameter
     }*/
 
     Entry entry;
-    entry.split_key = stable_split_key(original_fen);
-    entry.white_to_move = get_fen_color_to_move(original_fen);
+    entry.split_key = stable_split_key(fen_fields.board_fen);
+    entry.white_to_move = fen_fields.white_to_move;
 #if TAPERED
     entry.endgame_scale = eval_result.endgame_scale;
 #endif
     entry.wdl = get_fen_wdl(original_fen, entry.white_to_move, entry.white_to_move, side_to_move_wdl);
     get_coefficient_entries(eval_result.coefficients, entry.coefficients, static_cast<int32_t>(parameters.size()));
 #if TAPERED
-    entry.phase = get_phase(original_fen);
+    entry.phase = get_phase(fen_fields.board_fen);
 #endif
     entry.additional_score = 0;
     if constexpr (TuneEval::includes_additional_score)

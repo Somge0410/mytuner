@@ -46,25 +46,22 @@ Board::Board(const std:: string& fen){
      push_current_state_to_history();
 }
 void Board::parse_fen(const std::string& fen){
-    std::stringstream ss(fen);
-    std::string item;
-    std::vector<std::string> fen_parts;
-
-    while (std::getline(ss,item,' ')){
-        fen_parts.push_back(item);
+    std::istringstream stream(fen);
+    std::array<std::string, 6> fen_parts;
+    for (auto& part : fen_parts) {
+        if (!(stream >> part)) {
+            throw std::runtime_error("Invalid FEN string: expected at least 6 fields. FEN: " + fen);
+        }
     }
-    if (fen_parts.size()==6){
-        
+
+    // Dataset records may append a result after the six FEN fields. The board
+    // deliberately consumes only the actual FEN and ignores such metadata.
     parse_fen_pieces(fen_parts[0]);
-     parse_fen_turn(fen_parts[1]);
-     parse_fen_castling(fen_parts[2]);
-     parse_fen_en_passant(fen_parts[3]);
-     parse_fen_half_move(fen_parts[4]);
-     parse_fen_move(fen_parts[5]);
-
-    }else{
-        throw std::runtime_error("Invalid FEN string: does not have 6 parts. FEN:"+fen);
-    }
+    parse_fen_turn(fen_parts[1]);
+    parse_fen_castling(fen_parts[2]);
+    parse_fen_en_passant(fen_parts[3]);
+    parse_fen_half_move(fen_parts[4]);
+    parse_fen_move(fen_parts[5]);
 }
 
 void Board::parse_fen_pieces(const std::string& piece_data){
