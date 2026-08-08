@@ -1,40 +1,41 @@
-#pragma once
+﻿#pragma once
 
 #include <cstdint>
 
 
 struct EvaluationResult {
-	int16_t mg_score;
-	int16_t eg_score;
-	EvaluationResult& operator+=(const EvaluationResult& other) {
-		this->mg_score += other.mg_score;
-		this->eg_score += other.eg_score;
-		return *this;
+    int16_t mg_score;
+    int16_t eg_score;
+    EvaluationResult& operator+=(const EvaluationResult& other) {
+        this->mg_score += other.mg_score;
+        this->eg_score += other.eg_score;
+        return *this;
+    }
+    EvaluationResult& operator-=(const EvaluationResult& other) {
+        this->mg_score -= other.mg_score;
+        this->eg_score -= other.eg_score;
+        return *this;
 	}
-	EvaluationResult& operator-=(const EvaluationResult& other) {
-		this->mg_score -= other.mg_score;
-		this->eg_score -= other.eg_score;
-		return *this;
-	}
-	EvaluationResult& operator*=(int multiplier) {
-		this->mg_score = static_cast<int16_t>(this->mg_score * multiplier);
-		this->eg_score = static_cast<int16_t>(this->eg_score * multiplier);
-		return *this;
+    EvaluationResult& operator*=(int multiplier) {
+        this->mg_score = static_cast<int16_t>(this->mg_score * multiplier);
+        this->eg_score = static_cast<int16_t>(this->eg_score * multiplier);
+        return *this;
 	}
 };
 inline EvaluationResult operator+(EvaluationResult lhs, const EvaluationResult& rhs) {
-	lhs += rhs;
-	return lhs;
+    lhs += rhs;
+    return lhs;
 }
 inline EvaluationResult operator-(EvaluationResult lhs, const EvaluationResult& rhs) {
-	lhs.mg_score -= rhs.mg_score;
-	lhs.eg_score -= rhs.eg_score;
-	return lhs;
+    lhs.mg_score -= rhs.mg_score;
+    lhs.eg_score -= rhs.eg_score;
+    return lhs;
 }
 inline EvaluationResult operator*(EvaluationResult lhs, int multiplier) {
-	lhs *= multiplier;
-	return lhs;
+    lhs *= multiplier;
+    return lhs;
 }
+
 enum EvalParam {
 	PAWN,
 	KNIGHT,
@@ -80,56 +81,17 @@ enum EvalParam {
 	FREE_TO_ADV_BACKWARD,
 	DOUBLE_PAWN_FILE_START,
 	DOUBLE_PAWN_FILE_END = DOUBLE_PAWN_FILE_START + 7,
-	KING_FILE_OPEN_WITH_RQ,
-	KING_FILE_OPEN_WITHOUT_RQ,
-	ADJ_FILE_OPEN_WITH_RQ,
-	ADJ_FILE_OPEN_WITHOUT_RQ,
-	NO_DEF_PAWNS_ON_KING_FILE_WITH_RQ,
-	NO_DEF_PAWNS_ON_KING_FILE_WITHOUT_RQ,
-	NO_ATT_PAWNS_ON_KING_FILE_WITH_RQ,
-	NO_ATT_PAWNS_ON_KING_FILE_WITHOUT_RQ,
-	FILES_AROUND_KING_WITHOUT_DEF_PAWNS_WITH_RQ,
-	FILES_AROUND_KING_WITHOUT_DEF_PAWNS_WITHOUT_RQ,
-	FILES_AROUND_KING_WITHOUT_ATT_PAWNS_WITH_RQ,
-	FILES_AROUND_KING_WITHOUT_ATT_PAWNS_WITHOUT_RQ,
-	PAWNS_DEFEND_DIAGONAL_START,
-	PAWNS_DEFEND_DIAGONAL_END = PAWNS_DEFEND_DIAGONAL_START + 2,
-	OTHER_DEF_COUNT_NO_PAWNS_START,
-	OTHER_DEF_COUNT_NO_PAWNS_END = OTHER_DEF_COUNT_NO_PAWNS_START + 2,
-	OTHER_DEF_COUNT_WITH_PAWNS_START,
-	OTHER_DEF_COUNT_WITH_PAWNS_END = OTHER_DEF_COUNT_WITH_PAWNS_START + 2,
-	RIGHT_DEF_QUEEN_SIDE_SQUARE_WITH_QB,
-	RIGHT_DEF_QUEEN_SIDE_SQUARE_WITHOUT_QB,
-	LEFT_DEF_QUEEN_SIDE_SQUARE_WITH_QB,
-	LEFT_DEF_QUEEN_SIDE_SQUARE_WITHOUT_QB,
-	RIGHT_DEF_KING_SIDE_SQUARE_WITH_QB,
-	RIGHT_DEF_KING_SIDE_SQUARE_WITHOUT_QB,
-	LEFT_DEF_KING_SIDE_SQUARE_WITH_QB,
-	LEFT_DEF_KING_SIDE_SQUARE_WITHOUT_QB,
-	RIGHT_DEF_CENTRAL_SQUARE_WITH_QB,
-	RIGHT_DEF_CENTRAL_SQUARE_WITHOUT_QB,
-	LEFT_DEF_CENTRAL_SQUARE_WITH_QB,
-	LEFT_DEF_CENTRAL_SQUARE_WITHOUT_QB,
-	QUEEN_SIDE_FORWARD_SQUARE,
-	CENTRAL_FORWARD_SQUARE,
-	KING_SIDE_FORWARD_SQUARE,
-	SMALL_ATTACK_COUNT_START,
-	SMALL_ATTACK_COUNT_END = SMALL_ATTACK_COUNT_START + 7,
-	BIG_ATTACK_COUNT_START,
-	BIG_ATTACK_COUNT_END = BIG_ATTACK_COUNT_START + 12,
-	PIECE_ATTACKING_START,
-	PIECE_ATTACKING_END = PIECE_ATTACKING_START + 5,
-	DISTINCT_PIECES_ATTACKING_START,
-	DISTINCT_PIECES_ATTACKING_END = DISTINCT_PIECES_ATTACKING_START + 4,
-	WEAK_PAWNS_AROUND_SMALL_KING,
-	WEAK_PAWNS_AROUND_BIG_KING,
-	OP_PAWNS_IN_SMALL_MASK,
-	OP_PAWNS_IN_BIG_MASK,
-	KING_ESCAPE_SQUARES_START,
-	KING_ESCAPE_SQUARES_END = KING_ESCAPE_SQUARES_START + 2,
-	KING_TROPISM_START,
-	KING_TROPISM_END = KING_TROPISM_START + 5,
-	MOBILITY_PENALTY,
+	PAWN_SHIELD_BONUS,
+	DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY,
+	DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY,
+	NEXT_TO_OPEN_FILE_PENALTY,
+	DIRECTLY_ON_SEMI_OPEN_FILE_NEXT_TO_OPEN_PENALTY,
+	DIRECTLY_ON_SEMI_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY,
+	NEXT_TO_SEMI_OPEN_FILE_PENALTY,
+	NEXT_TO_OPEN_DIAGONAL_PENALTY_START,
+	NEXT_TO_OPEN_DIAGONAL_PENALTY_END = NEXT_TO_OPEN_DIAGONAL_PENALTY_START + 6,
+	KING_DANGER_START,
+	KING_DANGER_END = KING_DANGER_START + 32,
 	MOBILITY_START,
 	MOBILITY_END = MOBILITY_START + 3,
 	ROOK_ON_OPEN_FILE,
@@ -138,6 +100,8 @@ enum EvalParam {
 	BISHOP_PAIR,
 	BAD_BISHOP_BLOCKED,
 	BAD_BISHOP_UNBLOCKED,
+	RESTRICTED_BISHOP,
+	RESTRICTED_KNIGHT,
 	TRAPPED_BISHOP,
 	TRAPPED_KNIGHT,
 	FIANCHETTO_BISHOP,
@@ -146,25 +110,26 @@ enum EvalParam {
 	BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP,
 	KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP,
 	KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP,
-	CONNECTED_PASSED_PAWNS_START,
-	CONNECTED_PASSED_PAWNS_END = CONNECTED_PASSED_PAWNS_START + 15,
-	PIECE_SUPPORTED_PASSED_PAWNS_START,
-	PIECE_SUPPORTED_PASSED_PAWNS_END = PIECE_SUPPORTED_PASSED_PAWNS_START + 15,
-	SAFE_ADVANCE_PASSED_PAWNS_START,
-	SAFE_ADVANCE_PASSED_PAWNS_END = SAFE_ADVANCE_PASSED_PAWNS_START + 15,
-	CLEAR_PATH_PASSED_PAWNS_START,
-	CLEAR_PATH_PASSED_PAWNS_END = CLEAR_PATH_PASSED_PAWNS_START + 15,
+	PAWN_THREAT_MINOR,
+	PAWN_THREAT_ROOK,
+	PAWN_THREAT_QUEEN,
+	MINOR_THREAT_ROOK,
+	MINOR_THREAT_QUEEN,
+	ROOK_THREAT_QUEEN,
+	HANGING_PIECE_START,
+	HANGING_PIECE_END = HANGING_PIECE_START + 4,
 	PARAM_COUNT
 };
 
 extern EvaluationResult EvalWeights[PARAM_COUNT];
-constexpr int INDEX[] = { KING_PST_END + 1, DOUBLE_PAWN_FILE_END + 1,KING_TROPISM_END + 1,CONNECTED_ROOKS + 1,PARAM_COUNT };
+
 constexpr int PARAM_START = PAWN;
-constexpr int PARAM_END = INDEX[4];
+constexpr int PARAM_END = PARAM_COUNT;
 constexpr int PARAM_LENGTH = PARAM_END - PARAM_START;
+
 inline EvaluationResult get_piece_values(const Color& color, const PieceType& piece) {
 	EvaluationResult result = { 0,0 };
-	if (piece == PieceType::PAWN) {
+	if (piece==PieceType::PAWN) {
 		return color == Color::WHITE ? EvalWeights[EvalParam::PAWN] : EvalWeights[EvalParam::PAWN] * -1;
 	}
 	else if (piece == PieceType::KNIGHT) {

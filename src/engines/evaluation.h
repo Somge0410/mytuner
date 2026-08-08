@@ -1,24 +1,40 @@
-#pragma once
+﻿#pragma once
 #include "board.h"
 #include "see.h"
+#include <cassert>
 #include "eval_params.h"
+struct SideAttackInfo {
+	uint64_t by_type[6] = { 0 };
+	uint64_t all = 0;
+	int mobility[4] = { 0 }; // knight, bishop, rook, queen
+
+	// Attacks against the opponent's king
+	int big_king_zone_hits[6] = { 0 };
+	int big_king_zone_attackers[6] = { 0 };
+	int small_king_zone_hits[6] = { 0 };
+	int small_king_zone_attackers[6] = { 0 };
+	uint64_t attacked_twice = 0;
+	int restricted_knights =  0 ;
+	int restricted_bishops =  0 ;
+};
+struct AttackInfo {
+	SideAttackInfo side[2];
+	bool initiliazed = false;
+};
 struct EvalContext {
 	const Board& board;
 	uint64_t backward[2];
 	uint64_t isolated[2];
 	uint64_t passed[2];
 	uint8_t files_with_no_color_pawns[2];
-	mutable uint64_t attacks[2];
-	mutable uint8_t attacks_initialized;
-
+	mutable AttackInfo attack_info;
 	EvalContext(const Board& b)
 		: board(b),
 		backward{ 0,0 },
 		isolated{ 0,0 },
 		passed{ 0,0 },
-		files_with_no_color_pawns{ 0,0 },
-		attacks{ 0,0 },
-		attacks_initialized(0) {
+		files_with_no_color_pawns{ 0,0 }
+	{
 	}
 	void init_file_info() {
 		for (size_t file = 0; file < 8; ++file) {
@@ -53,18 +69,15 @@ struct EvalContext {
 		return board.get_all_pieces();
 	}
 	uint64_t get_attacks(Color color) const {
-		const int color_index = to_int(color);
-		const uint8_t initialized_bit = bit8(color_index);
-		if ((attacks_initialized & initialized_bit) == 0) {
-			attacks[color_index] = board.get_attacks_for_color(color);
-			attacks_initialized |= initialized_bit;
-		}
-		return attacks[color_index];
+		assert(attack_info.initiliazed);
+		return attack_info.side[to_int(color)].all;
 	}
-	void set_attacks(Color color, uint64_t attack_map) const {
-		const int color_index = to_int(color);
-		attacks[color_index] = attack_map;
-		attacks_initialized |= bit8(color_index);
+	uint64_t get_attacks(int color) const {
+		return get_attacks(static_cast<Color>(color));
+	}
+	uint64_t get_color_pt_attack(Color color, PieceType piece_type) const {
+		assert(attack_info.initiliazed);
+		return attack_info.side[to_int(color)].by_type[to_int(piece_type)];
 	}
 	bool is_file_open(int file) const {
 		if (file < 0 || file>7) return false;
@@ -82,6 +95,7 @@ struct EvalContext {
 		return board.get_piece_on_square(square);
 	}
 };
+
 struct PawnEvalEntry {
 	uint64_t key = 0;
 	EvaluationResult score = { 0,0 };
@@ -91,6 +105,8 @@ struct PawnEvalEntry {
 static_assert(sizeof(PawnEvalEntry) == 16);
 
 constexpr int PAWN_HASH_SIZE = 1 << 18;
+
+PawnEvalEntry compute_pawn_eval_entry(EvalContext& ctx);
 
 enum EvalTerms : uint8_t {
 	EVAL_MATERIAL = 1 << 0,
@@ -105,10 +121,11 @@ enum EvalTerms : uint8_t {
 };
 
 inline int tapered(EvaluationResult score, int game_phase) {
-	return (score.mg_score * game_phase + score.eg_score * (24 - game_phase)) / 24;
+	const int phase = std::clamp(game_phase, 0, 24);
+	return (score.mg_score * phase + score.eg_score * (24 - phase)) / 24;
 }
 
-
+void build_attack_info(EvalContext& ctx);
 
 struct Trace {
 	int counts[PARAM_COUNT] = { 0 };
@@ -183,3 +200,9 @@ void eval_fianchetto_bishop(EvaluationResult& score, const EvalContext& ctx, Tra
 
 template <bool isTracing>
 void eval_outpost(EvaluationResult& score, const EvalContext& ctx, Trace* trace);
+
+template <bool isTracing>
+void eval_threats(EvaluationResult& score, const EvalContext& ctx, Trace* trace);
+
+template <bool isTracing>
+void eval_hanging_pieces(EvaluationResult& score, const EvalContext& ctx, Trace* trace);
