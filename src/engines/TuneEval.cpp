@@ -6,6 +6,7 @@
 #include "utils.h"
 #include "evaluation.h"
 #include "bitboard_masks.h"
+#include "parameter_names.h"
 #include "see.h"
 
 //static constexpr int flip_square(int sq) {
@@ -56,7 +57,7 @@ void TuneEval::normalize_pst(parameters_t& params) {
         }
 
         // Sicherheitscheck: Ohne value_param im Tuning-Fenster keine Normalisierung
-        // (sonst könnte die Summe nicht auf piece value verschoben werden).
+        // (sonst kÃ¶nnte die Summe nicht auf piece value verschoben werden).
         if (!is_tuned(entry.value_param)) {
             continue;
         }
@@ -118,65 +119,6 @@ EvalResult TuneEval::get_fen_eval_result(const std::string& fen) {
     return get_external_eval_result(board);
 }
 namespace {
-    std::string get_parameter_name(int index)
-    {
-        switch (index)
-        {
-        case PAWN: return "PAWN";
-        case KNIGHT: return "KNIGHT";
-        case BISHOP: return "BISHOP";
-        case ROOK: return "ROOK";
-        case QUEEN: return "QUEEN";
-        case FORWARD_BLOCKED_BACKWARD: return "FORWARD_BLOCKED_BACKWARD";
-        case FORWARD_CONTROLLED_BACKWARD: return "FORWARD_CONTROLLED_BACKWARD";
-        case FREE_TO_ADV_BACKWARD: return "FREE_TO_ADV_BACKWARD";
-        case PAWN_SHIELD_BONUS: return "PAWN_SHIELD_BONUS";
-        case DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY";
-        case DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY";
-        case NEXT_TO_OPEN_FILE_PENALTY: return "NEXT_TO_OPEN_FILE_PENALTY";
-        case DIRECTLY_ON_SEMI_OPEN_FILE_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_SEMI_OPEN_FILE_NEXT_TO_OPEN_PENALTY";
-        case DIRECTLY_ON_SEMI_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_SEMI_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY";
-        case NEXT_TO_SEMI_OPEN_FILE_PENALTY: return "NEXT_TO_SEMI_OPEN_FILE_PENALTY";
-        case ROOK_ON_OPEN_FILE: return "ROOK_ON_OPEN_FILE";
-        case ROOK_ON_SEMI_OPEN_FILE: return "ROOK_ON_SEMI_OPEN_FILE";
-        case CONNECTED_ROOKS: return "CONNECTED_ROOKS";
-        case BISHOP_PAIR: return "BISHOP_PAIR";
-        case BAD_BISHOP_BLOCKED: return "BAD_BISHOP_BLOCKED";
-        case BAD_BISHOP_UNBLOCKED: return "BAD_BISHOP_UNBLOCKED";
-        case TRAPPED_BISHOP: return "TRAPPED_BISHOP";
-        case TRAPPED_KNIGHT: return "TRAPPED_KNIGHT";
-        case FIANCHETTO_BISHOP: return "FIANCHETTO_BISHOP";
-        case BROKEN_FIANCHETTO: return "BROKEN_FIANCHETTO";
-        case BISHOP_OUTPOST_NO_OPPOSITE_BISHOP: return "BISHOP_OUTPOST_NO_OPPOSITE_BISHOP";
-        case BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP: return "BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP";
-        case KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP: return "KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP";
-        case KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP: return "KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP";
-        }
-
-        if (index >= PAWN_PST_START && index <= PAWN_PST_END) return "PAWN_PST_START+" + std::to_string(index - PAWN_PST_START);
-        if (index >= KNIGHT_PST_START && index <= KNIGHT_PST_END) return "KNIGHT_PST_START+" + std::to_string(index - KNIGHT_PST_START);
-        if (index >= BISHOP_PST_START && index <= BISHOP_PST_END) return "BISHOP_PST_START+" + std::to_string(index - BISHOP_PST_START);
-        if (index >= ROOK_PST_START && index <= ROOK_PST_END) return "ROOK_PST_START+" + std::to_string(index - ROOK_PST_START);
-        if (index >= QUEEN_PST_START && index <= QUEEN_PST_END) return "QUEEN_PST_START+" + std::to_string(index - QUEEN_PST_START);
-        if (index >= KING_PST_START && index <= KING_PST_END) return "KING_PST_START+" + std::to_string(index - KING_PST_START);
-        if (index >= PASSED_PAWNS_START && index <= PASSED_PAWNS_END) return "PASSED_PAWNS_START+" + std::to_string(index - PASSED_PAWNS_START);
-		if (index >= PROTECTED_PASSED_PAWNS_START && index <= PROTECTED_PASSED_PAWNS_END) return "PROTECTED_PASSED_PAWNS_START+" + std::to_string(index - PROTECTED_PASSED_PAWNS_START);
-		if (index >= BLOCKED_FREE_PAWN_START && index <= BLOCKED_FREE_PAWN_END) return "BLOCKED_FREE_PAWN_START+" + std::to_string(index - BLOCKED_FREE_PAWN_START);
-		if (index >= CANT_REACHED_BY_ENEMY_KING_START && index <= CANT_REACHED_BY_ENEMY_KING_END) return "CANT_REACHED_BY_ENEMY_KING_START+" + std::to_string(index - CANT_REACHED_BY_ENEMY_KING_START);
-		if (index >= OWN_KING_IS_CLOSE_START && index <= OWN_KING_IS_CLOSE_END) return "OWN_KING_IS_CLOSE_START+" + std::to_string(index - OWN_KING_IS_CLOSE_START);
-		if (index >= OWN_KING_IS_FAR_START && index <= OWN_KING_IS_FAR_END) return "OWN_KING_IS_FAR_START+" + std::to_string(index - OWN_KING_IS_FAR_START);
-		if (index >= ROOK_BEHIND_FREE_PAWN_START && index <= ROOK_BEHIND_FREE_PAWN_END) return "ROOK_BEHIND_FREE_PAWN_START+" + std::to_string(index - ROOK_BEHIND_FREE_PAWN_START);
-		if (index >= OP_ROOK_BEHIND_FREE_PAWN_START && index <= OP_ROOK_BEHIND_FREE_PAWN_END) return "OP_ROOK_BEHIND_FREE_PAWN_START+" + std::to_string(index - OP_ROOK_BEHIND_FREE_PAWN_START);
-        if (index >= ISOLANI_START && index <= ISOLANI_END) return "ISOLANI_START+" + std::to_string(index - ISOLANI_START);
-        if (index >= BLOCKED_ISOLANI_START && index <= BLOCKED_ISOLANI_END) return "BLOCKED_ISOLANI_START+" + std::to_string(index - BLOCKED_ISOLANI_START);
-        if (index >= PROTECTED_ISOLANI_START && index <= PROTECTED_ISOLANI_END) return "PROTECTED_ISOLANI_START+" + std::to_string(index - PROTECTED_ISOLANI_START);
-        if (index >= DOUBLE_PAWN_FILE_START && index <= DOUBLE_PAWN_FILE_END) return "DOUBLE_PAWN_FILE_START+" + std::to_string(index - DOUBLE_PAWN_FILE_START);
-        if (index >= NEXT_TO_OPEN_DIAGONAL_PENALTY_START && index <= NEXT_TO_OPEN_DIAGONAL_PENALTY_END) return "NEXT_TO_OPEN_DIAGONAL_PENALTY_START+" + std::to_string(index - NEXT_TO_OPEN_DIAGONAL_PENALTY_START);
-        if (index >= MOBILITY_START && index <= MOBILITY_END) return "MOBILITY_START+" + std::to_string(index - MOBILITY_START);
-
-        return "PARAM_" + std::to_string(index);
-    }
-
     double get_phase_value(const parameters_t& parameters, int global_index, int phase)
     {
         const int local_index = global_index - PARAM_START;
