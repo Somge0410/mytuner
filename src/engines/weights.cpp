@@ -180,28 +180,5 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
         { 39, -3 },       // ROOK_ON_OPEN_FILE
         { 21, 2 },        // ROOK_ON_SEMI_OPEN_FILE
         { 2, -1 },        // CONNECTED_ROOKS
-        { 31, 37 },       // BISHOP_PAIR
-        { -8, -9 },       // BAD_BISHOP_BLOCKED
-        { -3, -2 },       // BAD_BISHOP_UNBLOCKED
-        { 0, 0 },         // RESTRICTED_BISHOP
-        { 0, 0 },         // RESTRICTED_KNIGHT
-        { -143, -7 },     // TRAPPED_BISHOP
-        { -75, -62 },     // TRAPPED_KNIGHT
-        { 15, 3 },        // FIANCHETTO_BISHOP
-        { 2, 11 },        // BROKEN_FIANCHETTO
-        { 44, -2 },       // BISHOP_OUTPOST_NO_OPPOSITE_BISHOP
-        { 43, 0 },        // BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP
-        { 32, 11 },       // KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP
-        { 24, 15 },       // KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP
-        { 0, 0 },         // PAWN_THREAT_MINOR
-        { 0, 0 },         // PAWN_THREAT_ROOK
-        { 0, 0 },         // PAWN_THREAT_QUEEN
-        { 0, 0 },         // MINOR_THREAT_ROOK
-        { 0, 0 },         // MINOR_THREAT_QUEEN
-        { 0, 0 },         // ROOK_THREAT_QUEEN
-        { 0, 0 },         // HANGING_PIECE_START+0
-        { 0, 0 },         // HANGING_PIECE_START+1
-        { 0, 0 },         // HANGING_PIECE_START+2
-        { 0, 0 },         // HANGING_PIECE_START+3
-        { 0, 0 },         // HANGING_PIECE_START+4
+
 };
