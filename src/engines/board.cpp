@@ -45,85 +45,93 @@ Board::Board(const std:: string& fen){
      history.reserve(256);
      push_current_state_to_history();
 }
-void Board::parse_fen(const std::string& fen){
-    std::istringstream stream(fen);
-    std::array<std::string, 6> fen_parts;
-    for (auto& part : fen_parts) {
-        if (!(stream >> part)) {
-            throw std::runtime_error("Invalid FEN string: expected at least 6 fields. FEN: " + fen);
-        }
-    }
+void Board::parse_fen(const std::string& fen) {
+    std::stringstream ss(fen);
+    std::string item;
+    std::vector<std::string> fen_parts;
 
-    // Dataset records may append a result after the six FEN fields. The board
-    // deliberately consumes only the actual FEN and ignores such metadata.
-    parse_fen_pieces(fen_parts[0]);
-    parse_fen_turn(fen_parts[1]);
-    parse_fen_castling(fen_parts[2]);
-    parse_fen_en_passant(fen_parts[3]);
-    parse_fen_half_move(fen_parts[4]);
-    parse_fen_move(fen_parts[5]);
+    while (std::getline(ss, item, ' ')) {
+        fen_parts.push_back(item);
+    }
+    if (fen_parts.size() >= 6) {
+
+        parse_fen_pieces(fen_parts[0]);
+        parse_fen_turn(fen_parts[1]);
+        parse_fen_castling(fen_parts[2]);
+        parse_fen_en_passant(fen_parts[3]);
+        //parse_fen_half_move(fen_parts[4]);
+        //parse_fen_move(fen_parts[5]);
+
+    }
+    else {
+        throw std::runtime_error("Invalid FEN string: does not have 6 parts. FEN:" + fen);
+    }
 }
 
-void Board::parse_fen_pieces(const std::string& piece_data){
-    int rank=7;
-    int file=0;
-    for(char c : piece_data){
-        if (c=='/'){
+void Board::parse_fen_pieces(const std::string& piece_data) {
+    int rank = 7;
+    int file = 0;
+    for (char c : piece_data) {
+        if (c == '/') {
             rank--;
-            file=0;
-        } else if (isdigit(c)){
-            file+=(c-'0');
-        }else {
-            int square_index=rank*8+file;
-            int color_index=isupper(c) ? to_int(Color::WHITE):to_int(Color::BLACK);
+            file = 0;
+        }
+        else if (isdigit(c)) {
+            file += (c - '0');
+        }
+        else {
+            int square_index = rank * 8 + file;
+            int color_index = isupper(c) ? to_int(Color::WHITE) : to_int(Color::BLACK);
 
-            int piece_type_index=to_int(PIECE_TYPE_MAP.at(toupper(c)));
+            int piece_type_index = to_int(PIECE_TYPE_MAP.at(toupper(c)));
 
-            pieces[color_index][piece_type_index]|=(1ULL<< square_index);
+            pieces[color_index][piece_type_index] |= (1ULL << square_index);
 
             file++;
 
 
         }
-        if(c=='K' || c == 'k') {
-            if (isupper(c)){
-                white_king_square=rank*8+file-1;
-            }else{
-                black_king_square=rank*8+file-1;
+        if (c == 'K' || c == 'k') {
+            if (isupper(c)) {
+                white_king_square = rank * 8 + file - 1;
             }
-		}
+            else {
+                black_king_square = rank * 8 + file - 1;
+            }
+        }
     }
 }
 
-void Board::parse_fen_turn(const  std::string& turn_data){
-     turn= turn_data=="w" ? to_int(Color::WHITE):to_int(Color::BLACK); 
+void Board::parse_fen_turn(const  std::string& turn_data) {
+    turn = turn_data == "w" ? to_int(Color::WHITE) : to_int(Color::BLACK);
 }
-void Board::parse_fen_castling(const std::string& castling_data){
-	castling_rights = 0;
-    if (castling_data!="-"){
-		if (castling_data.find('K') != std::string::npos) castling_rights |= (1U << 3); // White kingside
-		if (castling_data.find('Q') != std::string::npos) castling_rights |= (1U << 2); // White queenside
-		if (castling_data.find('k') != std::string::npos) castling_rights |= (1U << 1); // Black kingside
-		if (castling_data.find('q') != std::string::npos) castling_rights |= (1U << 0); // Black queenside
+void Board::parse_fen_castling(const std::string& castling_data) {
+    castling_rights = 0;
+    if (castling_data != "-") {
+        if (castling_data.find('K') != std::string::npos) castling_rights |= (1U << 3); // White kingside
+        if (castling_data.find('Q') != std::string::npos) castling_rights |= (1U << 2); // White queenside
+        if (castling_data.find('k') != std::string::npos) castling_rights |= (1U << 1); // Black kingside
+        if (castling_data.find('q') != std::string::npos) castling_rights |= (1U << 0); // Black queenside
     }
 }
 
-void Board::parse_fen_en_passant(const std::string& en_passant_data){
+void Board::parse_fen_en_passant(const std::string& en_passant_data) {
     if (en_passant_data == "-") {
-        en_passant_square = NO_SQUARE; 
-    } else {
+        en_passant_square = NO_SQUARE;
+    }
+    else {
         // Character arithmetic is a fast way to get indices
         int file = en_passant_data[0] - 'a'; // 'a' becomes 0, 'b' becomes 1, etc.
         int rank = en_passant_data[1] - '1'; // '1' becomes 0, '2' becomes 1, etc.
-        
+
         en_passant_square = rank * 8 + file;
     }
 }
-void Board::parse_fen_half_move(const std::string& half_move_data){
-     half_moves=std::stoi(half_move_data);
+void Board::parse_fen_half_move(const std::string& half_move_data) {
+    half_moves = std::stoi(half_move_data);
 }
-void Board::parse_fen_move(const std::string& move_data){
-     move_count=std::stoi(move_data);
+void Board::parse_fen_move(const std::string& move_data) {
+    move_count = std::stoi(move_data);
 }
 void Board::display() const{
     std::cout<<"\n--- Current Position---"<< std::endl;

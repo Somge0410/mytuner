@@ -91,7 +91,7 @@ enum EvalParam {
 	NEXT_TO_OPEN_DIAGONAL_PENALTY_START,
 	NEXT_TO_OPEN_DIAGONAL_PENALTY_END = NEXT_TO_OPEN_DIAGONAL_PENALTY_START + 6,
 	KING_DANGER_START,
-	KING_DANGER_END = KING_DANGER_START + 32,
+	KING_DANGER_END = KING_DANGER_START + 15,
 	MOBILITY_START,
 	MOBILITY_END = MOBILITY_START + 3,
 	ROOK_ON_OPEN_FILE,
@@ -122,11 +122,6 @@ enum EvalParam {
 };
 
 extern EvaluationResult EvalWeights[PARAM_COUNT];
-
-constexpr int PARAM_START = PAWN;
-constexpr int PARAM_END = PARAM_COUNT;
-constexpr int PARAM_LENGTH = PARAM_END - PARAM_START;
-
 inline EvaluationResult get_piece_values(const Color& color, const PieceType& piece) {
 	EvaluationResult result = { 0,0 };
 	if (piece==PieceType::PAWN) {
