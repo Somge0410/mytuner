@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <array>
 #include <string>
@@ -31,8 +31,6 @@ inline std::string get_parameter_name(const int index)
     case BISHOP_PAIR: return "BISHOP_PAIR";
     case BAD_BISHOP_BLOCKED: return "BAD_BISHOP_BLOCKED";
     case BAD_BISHOP_UNBLOCKED: return "BAD_BISHOP_UNBLOCKED";
-    case RESTRICTED_BISHOP: return "RESTRICTED_BISHOP";
-    case RESTRICTED_KNIGHT: return "RESTRICTED_KNIGHT";
     case TRAPPED_BISHOP: return "TRAPPED_BISHOP";
     case TRAPPED_KNIGHT: return "TRAPPED_KNIGHT";
     case FIANCHETTO_BISHOP: return "FIANCHETTO_BISHOP";
@@ -41,12 +39,6 @@ inline std::string get_parameter_name(const int index)
     case BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP: return "BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP";
     case KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP: return "KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP";
     case KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP: return "KNIGHT_OUTPOST_WITH_OPPOSITE_BISHOP";
-    case PAWN_THREAT_MINOR: return "PAWN_THREAT_MINOR";
-    case PAWN_THREAT_ROOK: return "PAWN_THREAT_ROOK";
-    case PAWN_THREAT_QUEEN: return "PAWN_THREAT_QUEEN";
-    case MINOR_THREAT_ROOK: return "MINOR_THREAT_ROOK";
-    case MINOR_THREAT_QUEEN: return "MINOR_THREAT_QUEEN";
-    case ROOK_THREAT_QUEEN: return "ROOK_THREAT_QUEEN";
     default: break;
     }
 
@@ -77,9 +69,7 @@ inline std::string get_parameter_name(const int index)
         ParameterRange{PROTECTED_ISOLANI_START, PROTECTED_ISOLANI_END, "PROTECTED_ISOLANI_START"},
         ParameterRange{DOUBLE_PAWN_FILE_START, DOUBLE_PAWN_FILE_END, "DOUBLE_PAWN_FILE_START"},
         ParameterRange{NEXT_TO_OPEN_DIAGONAL_PENALTY_START, NEXT_TO_OPEN_DIAGONAL_PENALTY_END, "NEXT_TO_OPEN_DIAGONAL_PENALTY_START"},
-        ParameterRange{KING_DANGER_START, KING_DANGER_END, "KING_DANGER_START"},
         ParameterRange{MOBILITY_START, MOBILITY_END, "MOBILITY_START"},
-        ParameterRange{HANGING_PIECE_START, HANGING_PIECE_END, "HANGING_PIECE_START"},
     };
 
     for (const auto& range : ranges)

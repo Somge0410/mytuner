@@ -1,4 +1,4 @@
-#include "evaluation.h"
+﻿#include "evaluation.h"
 #include "pst.h"
 EvaluationResult EvalWeights[PARAM_COUNT] = {
         {100, 83},      // PAWN
@@ -155,30 +155,5 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
         { 0, 0 }, // KING_DANGER_START+12
         { 0, 0 }, // KING_DANGER_START+13
         { 0, 0 }, // KING_DANGER_START+14
-        { 0, 0 }, // KING_DANGER_START+15
-        { 0, 0 }, // KING_DANGER_START+16
-        { 0, 0 }, // KING_DANGER_START+17
-        { 0, 0 }, // KING_DANGER_START+18
-        { 0, 0 }, // KING_DANGER_START+19
-        { 0, 0 }, // KING_DANGER_START+20
-        { 0, 0 }, // KING_DANGER_START+21
-        { 0, 0 }, // KING_DANGER_START+22
-        { 0, 0 }, // KING_DANGER_START+23
-        { 0, 0 }, // KING_DANGER_START+24
-        { 0, 0 }, // KING_DANGER_START+25
-        { 0, 0 }, // KING_DANGER_START+26
-        { 0, 0 }, // KING_DANGER_START+27
-        { 0, 0 }, // KING_DANGER_START+28
-        { 0, 0 }, // KING_DANGER_START+29
-        { 0, 0 }, // KING_DANGER_START+30
-        { 0, 0 }, // KING_DANGER_START+31
-        { 0, 0 }, // KING_DANGER_START+32
-        { 4, 1 }, // MOBILITY_START+0
-        { 4, 2 }, // MOBILITY_START+1
-        { 2, 1 }, // MOBILITY_START+2
-        { 2, 2 }, // MOBILITY_START+3
-        { 39, -3 },       // ROOK_ON_OPEN_FILE
-        { 21, 2 },        // ROOK_ON_SEMI_OPEN_FILE
-        { 2, -1 },        // CONNECTED_ROOKS
-
+        { 0, 0 }, // KING_DANGER_START+1
 };
