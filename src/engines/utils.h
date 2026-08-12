@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <cstdint>
 #include <iostream>
@@ -9,7 +9,6 @@
 #include "notation_utils.h"
 #include "bishop_tables.h"
 #include "rook_tables.h"
-#include "adjustable_parameters.h"
 #include "attack_rays.h"
 #include "bitboard_masks.h"
 #include "eval_params.h"
@@ -74,7 +73,12 @@ static inline uint8_t bit8(int sq) { return static_cast<uint8_t>(1u << sq); }
 static inline Color flip_color(Color color) {
     return (color == Color::WHITE) ? Color::BLACK : Color::WHITE;
 }
-
+static inline int flip_color(int color) {
+    return 1 - color;
+}
+static inline Color to_color(int color) {
+	return static_cast<Color>(color);
+}
 inline int popcount(uint64_t bitboard) {
 #ifdef _MSC_VER
     return __popcnt64(bitboard);
@@ -186,6 +190,22 @@ inline uint64_t get_pawn_attacks(uint64_t pawns, Color color) {
     else {
         return ((pawns & NOT_FILE_H) >> 7) | ((pawns & NOT_FILE_A) >> 9);
 
+    }
+}
+inline uint64_t get_pawn_left_attacks(uint64_t pawns, Color color) {
+    if (Color::WHITE == color) {
+        return (pawns & NOT_FILE_A) << 7;
+    }
+    else {
+        return (pawns & NOT_FILE_H) >> 7;
+    }
+}
+inline uint64_t get_pawn_right_attacks(uint64_t pawns, Color color) {
+    if (Color::WHITE == color) {
+        return (pawns & NOT_FILE_H) << 9;
+    }
+    else {
+        return (pawns & NOT_FILE_A) >> 9;
     }
 }
 inline uint64_t get_pawn_attackers(int to_square, Color attacker_color, uint64_t attacker_pawns) {
